@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>TWO-HEADED BOY — A Song-Bound RPG</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <div id="stage-wrapper">
+        <canvas id="game-canvas" width="960" height="600"></canvas>
+        <div id="hud-overlay">
+          <button id="btn-lang" class="hud-btn" title="Switch Language / Сменить язык">RU / EN</button>
+          <button id="btn-mute" class="hud-btn" title="Audio / Звук">♪ ON</button>
+          <button id="btn-songs" class="hud-btn" title="Song Box / Коробка песен">♫ SONGS [I]</button>
+        </div>
+      </div>
+      <div id="controls-bar">
+        <span id="controls-hint">WASD / Arrows: Move · E / Space: Interact · I: Song Box · L: RU/EN</span>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

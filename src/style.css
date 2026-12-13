@@ -1,0 +1,85 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background: #14100c;
+  color: #e9dcc2;
+  font-family: "Georgia", "Times New Roman", serif;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+#app {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, #261e16 0%, #110d0a 80%);
+  padding: 8px;
+}
+
+#stage-wrapper {
+  position: relative;
+  width: min(960px, 98vw, calc((100vh - 44px) * 960 / 600));
+  aspect-ratio: 960 / 600;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.85), 0 0 0 2px #52412f, 0 0 0 5px #1f1710;
+  border-radius: 3px;
+  overflow: hidden;
+  background: #d8c8a8;
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  touch-action: none;
+}
+
+#hud-overlay {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  display: flex;
+  gap: 8px;
+  z-index: 10;
+}
+
+.hud-btn {
+  background: rgba(28, 21, 15, 0.84);
+  color: #efe3c8;
+  border: 1px solid #8a7356;
+  padding: 5px 10px;
+  font-family: "Georgia", serif;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+}
+
+.hud-btn:hover {
+  background: rgba(58, 43, 29, 0.94);
+  border-color: #d6bc8e;
+}
+
+.hud-btn:active {
+  transform: translateY(1px);
+}
+
+#controls-bar {
+  margin-top: 10px;
+  font-size: 13px;
+  color: #a9977b;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
