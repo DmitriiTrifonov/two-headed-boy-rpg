@@ -19,6 +19,37 @@
       <div id="controls-bar">
         <span id="controls-hint">WASD / Arrows: Move · E / Space: Interact · I: Song Box · L: RU/EN</span>
       </div>
+      <div id="gb-controls" aria-label="Game Boy Controls">
+        <div class="gb-top-row">
+          <div class="gb-dpad">
+            <button class="gb-btn gb-up" data-key="ArrowUp" aria-label="Up">▲</button>
+            <button class="gb-btn gb-left" data-key="ArrowLeft" aria-label="Left">◄</button>
+            <div class="gb-center"></div>
+            <button class="gb-btn gb-right" data-key="ArrowRight" aria-label="Right">►</button>
+            <button class="gb-btn gb-down" data-key="ArrowDown" aria-label="Down">▼</button>
+          </div>
+          <div class="gb-ab">
+            <div class="gb-ab-wrap gb-b-wrap">
+              <button class="gb-btn gb-round gb-b" data-key="Escape" aria-label="B / Back">B</button>
+              <span class="gb-label">BACK</span>
+            </div>
+            <div class="gb-ab-wrap gb-a-wrap">
+              <button class="gb-btn gb-round gb-a" data-key="Space" aria-label="A / Action">A</button>
+              <span class="gb-label">ACT</span>
+            </div>
+          </div>
+        </div>
+        <div class="gb-bottom-row">
+          <div class="gb-pill-wrap">
+            <button class="gb-btn gb-pill" data-key="KeyI" aria-label="Menu">MENU</button>
+            <span class="gb-pill-label">SELECT</span>
+          </div>
+          <div class="gb-pill-wrap">
+            <button class="gb-btn gb-pill" data-key="Digit1" aria-label="Play Song">♪ SONG</button>
+            <span class="gb-pill-label">START</span>
+          </div>
+        </div>
+      </div>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>

@@ -313,34 +313,29 @@ const worldCallbacks = {
   saveGame,
 };
 
-window.addEventListener('keydown', (e) => {
-  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
-    e.preventDefault();
-  }
-  keys.add(e.code);
-
-  if (e.code === 'KeyL') {
+function handleKeyAction(code: string): void {
+  if (code === 'KeyL') {
     toggleLang();
     return;
   }
-  if (e.code === 'KeyM') {
+  if (code === 'KeyM') {
     toggleMute();
     return;
   }
 
   if (state.mode === 'title') {
-    if (e.code === 'KeyC' && hasSave()) {
+    if (code === 'KeyC' && hasSave()) {
       loadGame();
       return;
     }
-    if (e.code === 'Enter' || e.code === 'Space' || e.code === 'KeyE') {
+    if (code === 'Enter' || code === 'Space' || code === 'KeyE') {
       startNewGame();
     }
     return;
   }
 
   if (state.mode === 'ending') {
-    if (e.code === 'KeyR') {
+    if (code === 'KeyR' || code === 'Space' || code === 'Enter') {
       const lang = state.lang;
       const muted = state.muted;
       state = createInitialState(lang);
@@ -352,44 +347,83 @@ window.addEventListener('keydown', (e) => {
   }
 
   if (state.mode === 'battle') {
-    battle.handleKey(e.code, state);
+    battle.handleKey(code, state);
     return;
   }
 
   if (state.mode === 'world') {
     if (dialogue.isActive()) {
-      dialogue.handleKey(e.code, state.lang);
+      dialogue.handleKey(code, state.lang);
       return;
     }
 
     if (state.menuOpen) {
-      menu.handleKey(e.code, state, showToast, saveGame);
+      menu.handleKey(code, state, showToast, saveGame);
       return;
     }
 
-    if (e.code === 'KeyI' || e.code === 'Tab') {
-      e.preventDefault();
+    if (code === 'KeyI' || code === 'Tab') {
       toggleMenu();
       return;
     }
 
     // Play Field Songs directly in the world with keys 1-5!
-    if (e.code.startsWith('Digit')) {
-      const idx = Number(e.code.replace('Digit', '')) - 1;
+    if (code.startsWith('Digit')) {
+      const idx = Number(code.replace('Digit', '')) - 1;
       if (idx >= 0 && idx < state.songs.length) {
         world.playFieldSong(state.songs[idx], state, dialogue, worldCallbacks);
         return;
       }
     }
 
-    if (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyE') {
+    if (code === 'Space' || code === 'Enter' || code === 'KeyE') {
       world.interact(state, dialogue, worldCallbacks);
     }
   }
+}
+
+window.addEventListener('keydown', (e) => {
+  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Tab'].includes(e.code)) {
+    e.preventDefault();
+  }
+  keys.add(e.code);
+  handleKeyAction(e.code);
 });
 
 window.addEventListener('keyup', (e) => {
   keys.delete(e.code);
+});
+
+// Wire up Game Boy on-screen portrait controls
+let gbSongCycle = 0;
+document.querySelectorAll<HTMLButtonElement>('#gb-controls .gb-btn').forEach((btn) => {
+  const keyCode = btn.dataset.key;
+  if (!keyCode) return;
+
+  const press = (e: PointerEvent) => {
+    e.preventDefault();
+    btn.classList.add('pressed');
+    synth.unlock();
+    if (keyCode === 'Digit1' && state.mode === 'world' && !dialogue.isActive() && !state.menuOpen) {
+      const songIdx = gbSongCycle % state.songs.length;
+      gbSongCycle++;
+      world.playFieldSong(state.songs[songIdx], state, dialogue, worldCallbacks);
+      return;
+    }
+    keys.add(keyCode);
+    handleKeyAction(keyCode);
+  };
+
+  const release = (e: PointerEvent) => {
+    e.preventDefault();
+    btn.classList.remove('pressed');
+    keys.delete(keyCode);
+  };
+
+  btn.addEventListener('pointerdown', press);
+  btn.addEventListener('pointerup', release);
+  btn.addEventListener('pointercancel', release);
+  btn.addEventListener('pointerleave', release);
 });
 
 function renderTitle(time: number): void {
