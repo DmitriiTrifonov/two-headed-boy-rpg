@@ -10,6 +10,7 @@ export class DialogueSystem {
   private charPos = 0;
   private charTimer = 0;
   private choiceIndex = 0;
+  private choiceRects: Array<{ x: number; y: number; w: number; h: number }> = [];
   private onComplete: (() => void) | null = null;
 
   public isActive(): boolean {
@@ -68,25 +69,16 @@ export class DialogueSystem {
     }
   }
 
-  public handlePointer(x: number, y: number, w: number, h: number, lang: Lang): void {
+  public handlePointer(x: number, y: number, _w: number, _h: number, lang: Lang): void {
     if (!this.isActive()) return;
     const line = this.queue[this.index];
     const full = t(line.text, lang);
     const textDone = this.charPos >= full.length;
 
     if (line.choices && line.choices.length > 0 && textDone) {
-      const boxW = w - 72;
-      const boxH = 142;
-      const boxX = 36;
-      const boxY = h - boxH - 18;
-      const cH = line.choices.length * 34 + 20;
-      const cW = Math.min(540, boxW - 40);
-      const cX = boxX + boxW - cW;
-      const cY = boxY - cH - 10;
-
-      for (let idx = 0; idx < line.choices.length; idx++) {
-        const ry = cY + 10 + idx * 34;
-        if (x >= cX && x <= cX + cW && y >= ry && y <= ry + 32) {
+      for (let idx = 0; idx < this.choiceRects.length; idx++) {
+        const r = this.choiceRects[idx];
+        if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) {
           this.choiceIndex = idx;
           this.advance(lang);
           return;
@@ -139,79 +131,104 @@ export class DialogueSystem {
     const textDone = this.charPos >= full.length;
 
     const hasChoices = Boolean(line.choices && line.choices.length > 0 && textDone);
-    const boxW = w - 72;
-    const boxH = hasChoices ? 142 : 136;
-    const boxX = 36;
-    const boxY = h - boxH - 18;
+    const boxW = w - 64;
+    const boxX = 32;
+    const textX = line.portrait ? boxX + 128 : boxX + 24;
+    const maxW = boxX + boxW - textX - 24;
 
+    // Pre-wrap full text to dynamically size the box so text NEVER clips!
     ctx.save();
+    let fontSize = 17;
+    let lineH = 23;
+    let wrappedFull = wrapLines(ctx, full, maxW, `${fontSize}px Georgia, serif`);
+    if (wrappedFull.length > 4) {
+      fontSize = 15;
+      lineH = 20;
+      wrappedFull = wrapLines(ctx, full, maxW, `${fontSize}px Georgia, serif`);
+    }
+    const visibleLines = wrapLines(ctx, visible, maxW, `${fontSize}px Georgia, serif`);
+
+    const headerOffset = line.speaker ? 52 : 30;
+    const neededH = Math.max(134, headerOffset + wrappedFull.length * lineH + 30);
+    const boxH = Math.min(205, neededH);
+    const boxY = h - boxH - 16;
+
     drawEngravedBox(ctx, boxX, boxY, boxW, boxH, 'rgba(24, 17, 12, 0.95)', '#c9b48c');
 
-    let textX = boxX + 24;
     if (line.portrait) {
-      drawDialoguePortrait(ctx, line.portrait, boxX + 18, boxY + 18, 96, time);
-      textX = boxX + 132;
+      const pSize = Math.min(96, boxH - 34);
+      drawDialoguePortrait(ctx, line.portrait, boxX + 16, boxY + (boxH - pSize) / 2, pSize, time);
     }
 
     let textY = boxY + 34;
     if (line.speaker) {
       ctx.fillStyle = SEPIA.gold;
       ctx.font = 'bold 16px Georgia, serif';
-      ctx.fillText(t(line.speaker, lang), textX, boxY + 30);
-      textY = boxY + 56;
+      ctx.fillText(t(line.speaker, lang), textX, boxY + 28);
+      textY = boxY + 52;
     }
 
     ctx.fillStyle = '#f2e8d2';
-    ctx.font = '17px Georgia, serif';
-    const maxW = boxX + boxW - textX - 24;
-    const words = visible.split(' ');
-    let curr = '';
-    let y = textY;
-    for (const word of words) {
-      const test = curr ? `${curr} ${word}` : word;
-      if (ctx.measureText(test).width > maxW) {
-        ctx.fillText(curr, textX, y);
-        curr = word;
-        y += 23;
-      } else {
-        curr = test;
-      }
-    }
-    if (curr) ctx.fillText(curr, textX, y);
+    ctx.font = `${fontSize}px Georgia, serif`;
+    visibleLines.forEach((ln, i) => {
+      ctx.fillText(ln, textX, textY + i * lineH);
+    });
 
     if (hasChoices && line.choices) {
-      // Choice box floating just above the dialogue box
+      // Auto-size choice box width to fit the longest choice comfortably
+      ctx.font = 'bold 15px Georgia, serif';
+      let longestChoice = 360;
+      for (const ch of line.choices) {
+        const cw = ctx.measureText(`▶ ${t(ch.label, lang)}`).width + 44;
+        if (cw > longestChoice) longestChoice = cw;
+      }
+      const cW = Math.min(boxW - 12, longestChoice);
       const cH = line.choices.length * 34 + 20;
-      const cW = Math.min(540, boxW - 40);
       const cX = boxX + boxW - cW;
-      const cY = boxY - cH - 10;
+      const cY = Math.max(66, boxY - cH - 10);
 
-      ctx.fillStyle = 'rgba(24, 17, 12, 0.96)';
-      ctx.strokeStyle = SEPIA.gold;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(cX, cY, cW, cH, 4);
-      ctx.fill();
-      ctx.stroke();
+      drawEngravedBox(ctx, cX, cY, cW, cH, 'rgba(24, 17, 12, 0.97)', SEPIA.gold);
 
+      this.choiceRects = [];
       line.choices.forEach((ch, idx) => {
         const selected = idx === this.choiceIndex;
         const cy = cY + 30 + idx * 34;
+        this.choiceRects.push({ x: cX, y: cy - 22, w: cW, h: 32 });
         if (selected) {
-          ctx.fillStyle = 'rgba(201, 155, 66, 0.2)';
+          ctx.fillStyle = 'rgba(201, 155, 66, 0.22)';
           ctx.fillRect(cX + 8, cy - 20, cW - 16, 28);
         }
         ctx.fillStyle = selected ? '#fff5dc' : '#c4b293';
-        ctx.font = selected ? 'bold 16px Georgia, serif' : '15px Georgia, serif';
-        ctx.fillText(`${selected ? '▶ ' : '   '}${t(ch.label, lang)}`, cX + 18, cy);
+        const label = `${selected ? '▶ ' : '   '}${t(ch.label, lang)}`;
+        const chFont = ctx.measureText(label).width > cW - 28 ? '13.5px Georgia, serif' : selected ? 'bold 15px Georgia, serif' : '14.5px Georgia, serif';
+        ctx.font = chFont;
+        ctx.fillText(label, cX + 16, cy, cW - 32);
       });
     } else if (textDone) {
       ctx.fillStyle = SEPIA.gold;
-      ctx.font = '13px Georgia, serif';
+      ctx.font = '12.5px Georgia, serif';
       ctx.textAlign = 'right';
-      ctx.fillText(lang === 'ru' ? '▼ КЛИК / ТАП / ПРОБЕЛ' : '▼ CLICK / TAP / SPACE', boxX + boxW - 20, boxY + boxH - 14);
+      ctx.fillText(lang === 'ru' ? '▼ КЛИК / ТАП / ПРОБЕЛ' : '▼ CLICK / TAP / SPACE', boxX + boxW - 18, boxY + boxH - 12);
     }
 
     ctx.restore();
   }
+}
+
+function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxW: number, font: string): string[] {
+  ctx.font = font;
+  const words = text.split(' ');
+  const lines: string[] = [];
+  let curr = '';
+  for (const word of words) {
+    const test = curr ? `${curr} ${word}` : word;
+    if (ctx.measureText(test).width > maxW && curr) {
+      lines.push(curr);
+      curr = word;
+    } else {
+      curr = test;
+    }
+  }
+  if (curr) lines.push(curr);
+  return lines;
 }

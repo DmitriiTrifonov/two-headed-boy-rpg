@@ -240,7 +240,7 @@ export class RpgMenuSystem {
         }
 
         ctx.fillStyle = selected ? '#fff5dc' : s.color;
-        ctx.font = 'bold 16px Georgia, serif';
+        ctx.font = 'bold 15px Georgia, serif';
         const upTag =
           lvl >= 3
             ? ' [MAX]'
@@ -252,16 +252,15 @@ export class RpgMenuSystem {
         const lvlLabel = lang === 'ru' ? `Ур.${lvl}` : `Lv.${lvl}`;
         ctx.fillText(
           `${selected ? '▶ ' : '   '}♪ ${t(s.title, lang)} — ${lvlLabel} (${t(s.instrument, lang)})${upTag}`,
-          bx + 26,
-          y
+          bx + 24,
+          y,
+          bw - 52
         );
 
-        ctx.fillStyle = '#d3c2a3';
-        ctx.font = '13px Georgia, serif';
-        ctx.fillText(t(s.description, lang), bx + 48, y + 20);
+        drawWrap(ctx, t(s.description, lang), bx + 44, y + 18, bw - 72, 16, '12.5px Georgia, serif', '#d3c2a3');
         ctx.fillStyle = '#9db4ae';
-        ctx.font = 'italic 12px Georgia, serif';
-        ctx.fillText(`${lang === 'ru' ? 'В мире:' : 'Field:'} ${t(s.fieldHint, lang)}`, bx + 48, y + 36);
+        ctx.font = 'italic 11.5px Georgia, serif';
+        ctx.fillText(`${lang === 'ru' ? 'В мире:' : 'Field:'} ${t(s.fieldHint, lang)}`, bx + 44, y + 48, bw - 72);
       });
     } else if (state.menuTab === 1) {
       const stats = getEffectiveStats(state);
@@ -327,11 +326,12 @@ export class RpgMenuSystem {
           ctx.fillRect(rx - 6, y - 16, bw - 410, 24);
         }
         ctx.fillStyle = selected ? '#fff5dc' : isEquipped ? SEPIA.gold : '#c8b89a';
-        ctx.font = selected ? 'bold 14px Georgia, serif' : '14px Georgia, serif';
+        ctx.font = selected ? 'bold 13.5px Georgia, serif' : '13.5px Georgia, serif';
         ctx.fillText(
           `${selected ? '▶ ' : '   '}${t(eq.name, lang)}${isEquipped ? ' ★' : ''}`,
           rx,
-          y
+          y,
+          bw - 420
         );
       });
 
@@ -374,27 +374,37 @@ export class RpgMenuSystem {
         ctx.fillText(`♪ ${entry.trackRef}`, dx, contentY + 36);
         drawWrap(ctx, t(entry.body, lang), dx, contentY + 72, dw, 25, '16px Georgia, serif', '#f2e8d2');
       } else {
-        ctx.fillStyle = '#8b7961';
-        ctx.font = 'italic 16px Georgia, serif';
-        ctx.fillText(
+        drawWrap(
+          ctx,
           lang === 'ru'
             ? 'Эта страница ещё не найдена. Исследуй мир и играй песни [1–5] рядом с тайниками.'
             : 'This page is still missing. Explore the world and play field songs [1–5] near landmarks.',
           dx,
-          contentY + 60
+          contentY + 60,
+          dw,
+          24,
+          'italic 15px Georgia, serif',
+          '#8b7961'
         );
       }
     } else {
-      // Quests tab
+      // Quests tab (word-wrapped so Russian descriptions never clip!)
       QUESTS.forEach((q, idx) => {
         const done = Boolean(state.flags[q.doneFlag]);
-        const y = contentY + 12 + idx * 60;
+        const y = contentY + 8 + idx * 62;
         ctx.fillStyle = done ? '#8fb39b' : SEPIA.gold;
-        ctx.font = 'bold 16px Georgia, serif';
-        ctx.fillText(`${done ? '✓' : '◎'} ${t(q.title, lang)}`, bx + 28, y);
-        ctx.fillStyle = done ? '#919e95' : '#dfd1b4';
-        ctx.font = '14px Georgia, serif';
-        ctx.fillText(t(q.description, lang), bx + 50, y + 22);
+        ctx.font = 'bold 15px Georgia, serif';
+        ctx.fillText(`${done ? '✓' : '◎'} ${t(q.title, lang)}`, bx + 26, y, bw - 52);
+        drawWrap(
+          ctx,
+          t(q.description, lang),
+          bx + 46,
+          y + 19,
+          bw - 76,
+          18,
+          '13px Georgia, serif',
+          done ? '#919e95' : '#dfd1b4'
+        );
       });
     }
 

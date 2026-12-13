@@ -188,14 +188,16 @@ export function renderBattle(
   );
 
   if (battle.phase === 'intro' || battle.phase === 'message' || battle.phase === 'victory') {
+    const msgText = t(battle.message, lang);
+    const useCompact = msgText.length > 155;
     drawWrappedText(
       ctx,
-      t(battle.message, lang),
-      boxX + 26,
-      boxY + 42,
-      boxW - 52,
-      25,
-      '18px Georgia, serif',
+      msgText,
+      boxX + 24,
+      boxY + 36,
+      boxW - 48,
+      useCompact ? 21 : 24,
+      useCompact ? '15.5px Georgia, serif' : '17.5px Georgia, serif',
       '#f3e8d2'
     );
     ctx.save();
@@ -284,14 +286,15 @@ export function renderBattle(
           : selected
             ? '#fff3d4'
             : '#b7a689';
-      ctx.font = selected ? 'bold 15px Georgia, serif' : '14px Georgia, serif';
+      ctx.font = selected ? 'bold 14px Georgia, serif' : '13.5px Georgia, serif';
       const costStr = s.breathCost === 0 ? '+4≈' : `-${s.breathCost}≈`;
       const comboMark = isComboReady ? ' ★COMBO!' : '';
       const lvlLabel = lang === 'ru' ? `Ур.${lvl}` : `Lv.${lvl}`;
       ctx.fillText(
         `${selected ? '▶ ' : '   '}♪ ${t(s.title, lang)} [${lvlLabel}] (${costStr})${comboMark}`,
-        boxX + 22,
-        y
+        boxX + 20,
+        y,
+        455
       );
     });
 
@@ -299,11 +302,11 @@ export function renderBattle(
     drawWrappedText(
       ctx,
       t(curSong.description, lang),
-      boxX + 455,
-      boxY + 58,
-      boxW - 475,
-      21,
-      'italic 14px Georgia, serif',
+      boxX + 486,
+      boxY + 56,
+      boxW - 506,
+      20,
+      'italic 13.5px Georgia, serif',
       '#dfd1b4'
     );
     ctx.restore();
@@ -412,8 +415,13 @@ function renderSongMiniGame(
   ctx.save();
   ctx.textAlign = 'center';
   ctx.fillStyle = SEPIA.gold;
-  ctx.font = 'bold 15px Georgia, serif';
-  ctx.fillText(`♪ ${t(song.title, lang)} — ${t(UI_TEXT.miniGameHints[song.miniGame], lang)}`, cx, boxY + 30);
+  ctx.font = 'bold 14px Georgia, serif';
+  ctx.fillText(
+    `♪ ${t(song.title, lang)} — ${t(UI_TEXT.miniGameHints[song.miniGame], lang)}`,
+    cx,
+    boxY + 28,
+    boxW - 36
+  );
 
   if (song.miniGame === 'rhythm') {
     const left = boxX + 90;
@@ -530,8 +538,8 @@ function renderDodgeBox(
   ctx.save();
   ctx.textAlign = 'center';
   ctx.fillStyle = '#e6d7b9';
-  ctx.font = 'bold 14px Georgia, serif';
-  ctx.fillText(t(UI_TEXT.miniGameHints.dodge, lang), cx, boxY + 24);
+  ctx.font = 'bold 13.5px Georgia, serif';
+  ctx.fillText(t(UI_TEXT.miniGameHints.dodge, lang), cx, boxY + 24, 820);
 
   ctx.fillStyle = '#140e09';
   ctx.strokeStyle = '#c9b48c';

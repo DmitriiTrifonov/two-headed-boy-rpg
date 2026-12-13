@@ -645,13 +645,13 @@ function renderEnding(time: number): void {
 
   ctx.textAlign = 'center';
   ctx.fillStyle = SEPIA.gold;
-  ctx.font = 'bold 24px Georgia, serif';
-  ctx.fillText(titles[end][lang], W / 2, 218);
+  ctx.font = 'bold 23px Georgia, serif';
+  ctx.fillText(titles[end][lang], W / 2, 218, W - 230);
 
   ctx.fillStyle = '#f2e7cf';
-  ctx.font = '16px Georgia, serif';
+  ctx.font = '15.5px Georgia, serif';
   bodies[end][lang].forEach((line, i) => {
-    ctx.fillText(line, W / 2, 272 + i * 32);
+    ctx.fillText(line, W / 2, 270 + i * 32, W - 236);
   });
 
   ctx.fillStyle = SEPIA.gold;
@@ -661,12 +661,13 @@ function renderEnding(time: number): void {
       ? `Уровень: ${state.player.level}  ·  Песен: ${state.songs.length}/5  ·  Резонанс: ${resCount}/${totalCount}  ·  Дневник: ${state.journal.length}/8`
       : `Level: ${state.player.level}  ·  Songs: ${state.songs.length}/5  ·  Resonance: ${resCount}/${totalCount}  ·  Journal: ${state.journal.length}/8`,
     W / 2,
-    404
+    404,
+    W - 230
   );
 
   ctx.fillStyle = '#d8c8a9';
   ctx.font = 'bold 14px Georgia, serif';
-  ctx.fillText(t(UI_TEXT.endingRestart, lang), W / 2, 464);
+  ctx.fillText(t(UI_TEXT.endingRestart, lang), W / 2, 464, W - 230);
   ctx.restore();
 
   drawPostcardFrame(ctx, W, H, time);

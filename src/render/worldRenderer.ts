@@ -234,17 +234,17 @@ export function renderWorld(
   }
   ctx.restore();
 
-  // Nearest interaction prompt
+  // Nearest interaction prompt (clamped inside canvas so it never clips off-screen!)
   if (nearestTarget) {
-    const px = nearestTarget.x;
-    const py = nearestTarget.y - 38 + Math.sin(time * 5) * 3;
     const labelStr = nearestTarget.label
       ? `${t(nearestTarget.label, state.lang)} ${t(UI_TEXT.interactPrompt, state.lang)}`
       : t(UI_TEXT.interactPrompt, state.lang);
 
     ctx.save();
     ctx.font = 'bold 13px Georgia, serif';
-    const tw = ctx.measureText(labelStr).width + 20;
+    const tw = Math.min(w - 32, ctx.measureText(labelStr).width + 20);
+    const px = Math.max(16 + tw / 2, Math.min(w - 16 - tw / 2, nearestTarget.x));
+    const py = Math.max(82, nearestTarget.y - 38 + Math.sin(time * 5) * 3);
     ctx.fillStyle = 'rgba(24, 16, 11, 0.92)';
     ctx.strokeStyle = SEPIA.gold;
     ctx.lineWidth = 1.6;
@@ -255,7 +255,7 @@ export function renderWorld(
 
     ctx.fillStyle = '#f6ecd4';
     ctx.textAlign = 'center';
-    ctx.fillText(labelStr, px, py + 2);
+    ctx.fillText(labelStr, px, py + 2, tw - 12);
     ctx.restore();
   }
 
@@ -266,8 +266,8 @@ export function renderWorld(
     ctx.save();
     ctx.globalAlpha = alpha;
     const txt = t(state.toast.text, state.lang);
-    ctx.font = 'bold 15px Georgia, serif';
-    const tw = ctx.measureText(txt).width + 38;
+    ctx.font = 'bold 14.5px Georgia, serif';
+    const tw = Math.min(w - 40, ctx.measureText(txt).width + 38);
     ctx.fillStyle = 'rgba(24, 16, 11, 0.94)';
     ctx.strokeStyle = SEPIA.gold;
     ctx.lineWidth = 2;
@@ -277,7 +277,7 @@ export function renderWorld(
     ctx.stroke();
     ctx.fillStyle = SEPIA.paperLight;
     ctx.textAlign = 'center';
-    ctx.fillText(txt, w / 2, 93);
+    ctx.fillText(txt, w / 2, 93, tw - 20);
     ctx.restore();
   }
 
