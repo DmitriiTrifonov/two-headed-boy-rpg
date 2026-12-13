@@ -1,6 +1,10 @@
 import { PortraitId } from '../types';
 import { SEPIA, drawGlow, drawHatching } from './palette';
 import { drawEnemyPortrait, drawTwoHeadedBoy } from './sprites';
+import { ANNA_PORTRAIT_DATA_URL } from './annaPortraitData';
+
+const annaImg = new Image();
+annaImg.src = ANNA_PORTRAIT_DATA_URL;
 
 export function drawDialoguePortrait(
   ctx: CanvasRenderingContext2D,
@@ -55,111 +59,11 @@ export function drawDialoguePortrait(
     drawGlow(ctx, cx, cy, 42, 'rgba(207, 160, 69, 0.16)');
     drawEnemyPortrait(ctx, portrait, cx, cy + 6, 0.58, time, false);
   } else if (portrait === 'anna') {
-    // Respectful 1940s sepia heirloom portrait inspired by Anne Frank
-    drawGlow(ctx, cx, cy - 4, 46, 'rgba(250, 242, 212, 0.36)');
-
-    // Wavy dark shoulder-length hair (back silhouette)
-    ctx.fillStyle = '#2b1d14';
-    ctx.beginPath();
-    ctx.ellipse(cx, cy - 2, 29, 31, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // 1940s knitted cardigan shoulders
-    ctx.fillStyle = '#8b7964';
-    ctx.strokeStyle = SEPIA.ink;
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.arc(cx, cy + 42, 31, Math.PI, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // White Peter Pan blouse collar
-    ctx.fillStyle = '#faf3e2';
-    ctx.beginPath();
-    ctx.ellipse(cx - 8, cy + 16, 10, 5, 0.35, 0, Math.PI * 2);
-    ctx.ellipse(cx + 8, cy + 16, 10, 5, -0.35, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Face (oval, warm sepia parchment lighting)
-    const fGrad = ctx.createRadialGradient(cx - 4, cy - 12, 3, cx, cy - 6, 24);
-    fGrad.addColorStop(0, '#fbf3df');
-    fGrad.addColorStop(1, '#dec9a4');
-    ctx.fillStyle = fGrad;
-    ctx.beginPath();
-    ctx.ellipse(cx, cy - 7, 19, 22, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Iconic side-parted wavy dark bangs framing her forehead & cheeks
-    ctx.fillStyle = '#2b1d14';
-    ctx.beginPath();
-    ctx.moveTo(cx - 21, cy - 8);
-    ctx.quadraticCurveTo(cx - 22, cy - 29, cx - 2, cy - 30);
-    ctx.quadraticCurveTo(cx + 22, cy - 29, cx + 22, cy - 6);
-    ctx.quadraticCurveTo(cx + 18, cy - 17, cx + 6, cy - 22);
-    ctx.quadraticCurveTo(cx - 8, cy - 23, cx - 18, cy - 11);
-    ctx.closePath();
-    ctx.fill();
-
-    // Expressive dark eyes & delicate eyebrows
-    ctx.strokeStyle = '#332217';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(cx - 12, cy - 14);
-    ctx.quadraticCurveTo(cx - 7.5, cy - 16.5, cx - 3.5, cy - 14.5);
-    ctx.moveTo(cx + 3.5, cy - 14.5);
-    ctx.quadraticCurveTo(cx + 7.5, cy - 16.5, cx + 12, cy - 14);
-    ctx.stroke();
-
-    ctx.fillStyle = '#22150d';
-    ctx.beginPath();
-    ctx.ellipse(cx - 7.5, cy - 9, 3, 2.5, 0, 0, Math.PI * 2);
-    ctx.ellipse(cx + 7.5, cy - 9, 3, 2.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-    // Tiny warm catchlights in her eyes
-    ctx.fillStyle = '#faf3e2';
-    ctx.beginPath();
-    ctx.arc(cx - 8.3, cy - 9.8, 0.9, 0, Math.PI * 2);
-    ctx.arc(cx + 6.7, cy - 9.8, 0.9, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Gentle nose & iconic warm hopeful smile
-    ctx.strokeStyle = 'rgba(58, 40, 26, 0.55)';
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(cx, cy - 8);
-    ctx.lineTo(cx - 1, cy - 2);
-    ctx.stroke();
-
-    ctx.strokeStyle = '#4f2f22';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.arc(cx, cy + 1.5, 6.5, 0.2, Math.PI - 0.2);
-    ctx.stroke();
-
-    // Small white rose pin in her hair
-    ctx.fillStyle = SEPIA.rose;
-    ctx.strokeStyle = SEPIA.inkSoft;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.arc(cx - 19, cy - 18, 4.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Corner of her plaid cloth-bound diary held at bottom-right
-    ctx.fillStyle = '#9d4335';
-    ctx.fillRect(cx + 12, cy + 20, 18, 20);
-    ctx.strokeStyle = '#efe5cf';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(cx + 12, cy + 27);
-    ctx.lineTo(cx + 30, cy + 27);
-    ctx.moveTo(cx + 21, cy + 20);
-    ctx.lineTo(cx + 21, cy + 40);
-    ctx.stroke();
-    ctx.strokeStyle = SEPIA.ink;
-    ctx.strokeRect(cx + 12, cy + 20, 18, 20);
+    if (annaImg.complete && annaImg.naturalWidth > 0) {
+      ctx.drawImage(annaImg, x + 3, y + 3, size - 6, size - 6);
+    } else {
+      drawGlow(ctx, cx, cy - 4, 46, 'rgba(250, 242, 212, 0.36)');
+    }
   } else if (portrait === 'goldaline' || portrait === 'spanish_boy') {
     const isBoy = portrait === 'spanish_boy';
     drawGlow(

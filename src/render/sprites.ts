@@ -1,5 +1,9 @@
 import { EnemyId, WorldObject } from '../types';
 import { SEPIA, drawGlow, drawHatching, drawWoodcutShadow } from './palette';
+import { ANNA_PORTRAIT_DATA_URL } from './annaPortraitData';
+
+const annaWorldImg = new Image();
+annaWorldImg.src = ANNA_PORTRAIT_DATA_URL;
 
 function drawRose(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
   ctx.save();
@@ -598,88 +602,44 @@ export function drawWorldObject(
     }
 
     case 'anna_ghost': {
-      // Respectful 1940s heirloom-sepia portrait sprite inspired by Anne Frank
-      drawGlow(ctx, 0, -6, 52, 'rgba(250, 242, 214, 0.5)');
+      // Ethereal glowing antique oval cameo apparition of Anne Frank in the Quiet Room
+      drawGlow(ctx, 0, -4, 58, 'rgba(250, 242, 214, 0.58)');
 
-      // Soft ethereal 1940s cardigan / dress silhouette
-      ctx.fillStyle = 'rgba(232, 220, 198, 0.9)';
-      ctx.strokeStyle = SEPIA.inkSoft;
-      ctx.lineWidth = 1.8;
+      // Soft translucent ghostly aura veil below the cameo
+      ctx.fillStyle = 'rgba(248, 242, 224, 0.35)';
       ctx.beginPath();
-      ctx.moveTo(-10, -10);
-      ctx.lineTo(10, -10);
-      ctx.quadraticCurveTo(17, 8, 13, 24);
-      ctx.quadraticCurveTo(0, 21, -13, 24);
-      ctx.quadraticCurveTo(-17, 8, -10, -10);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // White 1940s Peter Pan collar
-      ctx.fillStyle = '#faf4e6';
-      ctx.beginPath();
-      ctx.ellipse(-4, -9, 5, 2.8, 0.3, 0, Math.PI * 2);
-      ctx.ellipse(4, -9, 5, 2.8, -0.3, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // Tiny cloth-bound red-and-cream plaid diary clasped gently in front
-      ctx.fillStyle = '#9d4335';
-      ctx.fillRect(-6, -2, 12, 13);
-      ctx.strokeStyle = '#efe5cf';
-      ctx.lineWidth = 0.9;
-      ctx.beginPath();
-      ctx.moveTo(-6, 4);
-      ctx.lineTo(6, 4);
-      ctx.moveTo(0, -2);
-      ctx.lineTo(0, 11);
-      ctx.stroke();
-      ctx.strokeStyle = SEPIA.ink;
-      ctx.lineWidth = 1.2;
-      ctx.strokeRect(-6, -2, 12, 13);
-
-      // Iconic dark wavy shoulder-length hair (back layer)
-      ctx.fillStyle = '#2c1e15';
-      ctx.beginPath();
-      ctx.ellipse(0, -19, 12.5, 13, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Face
-      ctx.fillStyle = '#f6ecd6';
-      ctx.strokeStyle = SEPIA.ink;
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.ellipse(0, -20, 8.2, 9.2, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // Side-parted dark wavy hair sweeping over forehead
-      ctx.fillStyle = '#2c1e15';
-      ctx.beginPath();
-      ctx.arc(0, -23.5, 8.8, Math.PI * 1.05, Math.PI * 1.98);
-      ctx.quadraticCurveTo(7, -21, 9, -14);
-      ctx.lineTo(11.5, -14);
-      ctx.quadraticCurveTo(11, -27, 0, -30);
-      ctx.quadraticCurveTo(-11, -27, -11.5, -14);
-      ctx.lineTo(-8.5, -14);
-      ctx.quadraticCurveTo(-7, -22, -2, -25.5);
+      ctx.moveTo(-22, 6);
+      ctx.quadraticCurveTo(0, 42, 22, 6);
       ctx.closePath();
       ctx.fill();
 
-      // Warm dark eyes & gentle hopeful smile
-      ctx.fillStyle = SEPIA.ink;
+      // Ornate glowing oval medallion containing her authentic sepia portrait
+      ctx.save();
       ctx.beginPath();
-      ctx.arc(-3, -20, 1.4, 0, Math.PI * 2);
-      ctx.arc(3, -20, 1.4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = SEPIA.inkSoft;
-      ctx.lineWidth = 1.1;
+      ctx.ellipse(0, -6, 26, 30, 0, 0, Math.PI * 2);
+      ctx.clip();
+      if (annaWorldImg.complete && annaWorldImg.naturalWidth > 0) {
+        ctx.drawImage(annaWorldImg, -28, -36, 56, 60);
+      } else {
+        ctx.fillStyle = '#e8dec6';
+        ctx.fillRect(-28, -36, 56, 60);
+      }
+      ctx.restore();
+
+      // Golden engraved oval frame + white roses
+      ctx.strokeStyle = SEPIA.gold;
+      ctx.lineWidth = 2.4;
       ctx.beginPath();
-      ctx.arc(0, -17.2, 2.8, 0.2, Math.PI - 0.2);
+      ctx.ellipse(0, -6, 26, 30, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(250, 244, 224, 0.65)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.ellipse(0, -6, 30 + Math.sin(time * 2.5) * 2, 34 + Math.sin(time * 2.5) * 2, 0, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Small white rose tucked behind her hair
-      drawRose(ctx, -9.5, -23, 3.6);
+      drawRose(ctx, -20, 18, 5.5);
+      drawRose(ctx, 20, 18, 5.5);
       break;
     }
 
